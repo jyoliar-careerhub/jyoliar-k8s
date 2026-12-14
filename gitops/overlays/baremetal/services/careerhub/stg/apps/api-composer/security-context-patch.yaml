@@ -1,0 +1,19 @@
+# 읽기 전용 루트 FS · 루트 실행 금지 · 권한 상승 금지 — stg 선적용(ops-workflow#182).
+# 확인 뒤 base 로 옮기고 이 patch 는 지운다.
+# 이미지의 USER 는 이름(nonroot:nonroot)이라 kubelet 이 runAsNonRoot 를 검증하려면 숫자 UID 가 필요하다 —
+# distroless 의 nonroot = 65532.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-composer
+spec:
+  template:
+    spec:
+      containers:
+        - name: api-composer
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532

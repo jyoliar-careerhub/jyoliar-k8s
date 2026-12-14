@@ -35,6 +35,14 @@ spec:
             - name: seed
               # MongoDB 서버와 같은 이미지 — mongodump · mongorestore 가 들어 있다
               image: quay.io/mongodb/mongodb-community-server:8.0.19-ubi8
+              # dump 를 파이프로 흘리므로 실행 중 쓰는 경로가 없다 — 읽기 전용 루트 FS(ops-workflow#182).
+              # UID 는 MongoDB 오퍼레이터가 같은 이미지에 거는 값(2000)을 따른다.
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 2000
+                runAsGroup: 2000
               command: ["bash", "-euo", "pipefail", "-c"]
               args:
                 - |
