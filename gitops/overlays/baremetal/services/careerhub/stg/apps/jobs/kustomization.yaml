@@ -5,6 +5,7 @@ resources:
   - ../../../../../../../base/services/careerhub/apps/jobs
 
 patches:
+  - path: security-context-patch.yaml
   - path: suspend-patch.yaml
 
 # 태그는 prod overlay 와 같게 시작한다 — 수집 jobs 는 세대 차이(env · Secret)가 없다.

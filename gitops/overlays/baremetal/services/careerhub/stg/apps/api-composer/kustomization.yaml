@@ -5,6 +5,7 @@ resources:
   - ../../../../../../../base/services/careerhub/apps/api-composer
 
 patches:
+  - path: security-context-patch.yaml
   - path: oidc-patch.yaml
 
 # 신 세대(Zitadel JWKS 검증) 릴리스 — ops-workflow#165
