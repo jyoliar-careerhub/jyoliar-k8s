@@ -21,6 +21,14 @@ spec:
           containers:
             - name: posting-provider
               image: POSTING_PROVIDER
+              # 읽기 전용 루트 FS · 권한 상승 금지 · 루트 실행 금지(ops-workflow#182). 실행 중 쓰는 경로가 없다.
+              # 이미지 USER 가 이름(nonroot:nonroot)이라 runAsNonRoot 검증에 숫자 UID 가 필요하다 — distroless nonroot = 65532.
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 65532
+                runAsGroup: 65532
               args: ["-site=wanted"]
               env:
                 - name: JOB_POSTING_GRPC_ENDPOINT
@@ -51,6 +59,14 @@ spec:
           containers:
             - name: posting-provider
               image: POSTING_PROVIDER
+              # 읽기 전용 루트 FS · 권한 상승 금지 · 루트 실행 금지(ops-workflow#182). 실행 중 쓰는 경로가 없다.
+              # 이미지 USER 가 이름(nonroot:nonroot)이라 runAsNonRoot 검증에 숫자 UID 가 필요하다 — distroless nonroot = 65532.
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 65532
+                runAsGroup: 65532
               args: ["-site=jumpit"]
               env:
                 - name: JOB_POSTING_GRPC_ENDPOINT
@@ -83,6 +99,14 @@ spec:
           containers:
             - name: posting-skillscanner
               image: POSTING_SKILLSCANNER
+              # 읽기 전용 루트 FS · 권한 상승 금지 · 루트 실행 금지(ops-workflow#182). 실행 중 쓰는 경로가 없다.
+              # 이미지 USER 가 이름(nonroot:nonroot)이라 runAsNonRoot 검증에 숫자 UID 가 필요하다 — distroless nonroot = 65532.
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 65532
+                runAsGroup: 65532
               env:
                 - name: GRPC_ENDPOINT
                   value: "posting-scanner:80"
@@ -110,6 +134,14 @@ spec:
           containers:
             - name: review-crawler
               image: REVIEW_CRAWLER
+              # 읽기 전용 루트 FS · 권한 상승 금지 · 루트 실행 금지(ops-workflow#182). 실행 중 쓰는 경로가 없다.
+              # 이미지 USER 가 이름(nonroot:nonroot)이라 runAsNonRoot 검증에 숫자 UID 가 필요하다 — distroless nonroot = 65532.
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                runAsUser: 65532
+                runAsGroup: 65532
               env:
                 - name: REVIEW_GRPC_ENDPOINT
                   value: "review-crawler:80"

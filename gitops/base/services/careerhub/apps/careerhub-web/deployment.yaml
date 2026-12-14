@@ -25,6 +25,14 @@ spec:
       containers:
         - name: careerhub-web
           image: CAREERHUB_WEB
+          # 읽기 전용 루트 FS · 권한 상승 금지 · 루트 실행 금지(ops-workflow#182).
+          # 이미지 USER 가 이름(node)이라 runAsNonRoot 검증에 숫자 UID 가 필요하다 — node:24-alpine 의 node = 1000.
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
           ports:
             - name: http
               containerPort: 3000
@@ -59,3 +67,10 @@ spec:
               value: "http://api-composer/api"
             - name: AUTH_SERVICE_BASE_URL
               value: "http://auth-service"
+          # 실행 중 쓰는 곳은 Next 의 <distDir>/cache 하나다 — next/image 최적화 결과(images/) · fetch revalidate 데이터 캐시(fetch-cache/).
+          volumeMounts:
+            - name: next-cache
+              mountPath: /app/.next/cache
+      volumes:
+        - name: next-cache
+          emptyDir: {}

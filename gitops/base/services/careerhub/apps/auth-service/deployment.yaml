@@ -22,6 +22,14 @@ spec:
       containers:
         - name: auth-service
           image: AUTH_SERVICE
+          # 읽기 전용 루트 FS · 권한 상승 금지 · 루트 실행 금지(ops-workflow#182). 실행 중 쓰는 경로가 없다.
+          # 이미지 USER 가 이름(nonroot:nonroot)이라 runAsNonRoot 검증에 숫자 UID 가 필요하다 — distroless nonroot = 65532.
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
           ports:
             - name: http
               containerPort: 8080

@@ -5,7 +5,6 @@ resources:
   - ../../../../../../../base/services/careerhub/apps/auth-service
 
 patches:
-  - path: security-context-patch.yaml
   - path: oidc-patch.yaml
 
 # 신 세대(Zitadel JWKS 검증) 릴리스 — ops-workflow#165
