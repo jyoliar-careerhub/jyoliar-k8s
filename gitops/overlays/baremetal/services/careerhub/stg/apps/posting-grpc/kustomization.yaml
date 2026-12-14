@@ -4,9 +4,6 @@ kind: Kustomization
 resources:
   - ../../../../../../../base/services/careerhub/apps/posting-grpc
 
-patches:
-  - path: security-context-patch.yaml
-
 # 태그는 prod overlay 와 같게 시작한다 — 이 서비스는 세대 차이(env · Secret)가 없다.
 images:
   - name: POSTING_SERVICE
