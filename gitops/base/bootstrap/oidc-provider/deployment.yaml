@@ -62,6 +62,10 @@ spec:
               containerPort: 8080
               protocol: TCP
           volumeMounts:
+            - name: nginx-main-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
             - name: nginx-config
               mountPath: /etc/nginx/conf.d
               readOnly: true
@@ -74,9 +78,9 @@ spec:
               subPath: jwks
               readOnly: true
             # 루트 FS 가 읽기 전용이라 nginx 가 실제로 쓰는 두 경로에만 쓰기 볼륨을 붙인다.
-            # /run — PID 파일(nginx.pid) · /var/cache/nginx — client_temp 등 임시 디렉터리(없으면 기동 실패).
+            # /var/run/nginx — PID 파일(nginx.conf 의 pid) · /var/cache/nginx — client_temp 등 임시 디렉터리(없으면 기동 실패).
             - name: nginx-run
-              mountPath: /run
+              mountPath: /var/run/nginx
             - name: nginx-cache
               mountPath: /var/cache/nginx
           livenessProbe:
@@ -93,6 +97,9 @@ spec:
               cpu: 50m
               memory: 32Mi
       volumes:
+        - name: nginx-main-config
+          configMap:
+            name: oidc-nginx-main-config
         - name: nginx-config
           configMap:
             name: oidc-nginx-config
