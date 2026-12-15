@@ -13,9 +13,25 @@ spec:
       labels:
         app: oidc-server
     spec:
+      # fsGroup — emptyDir(jwks · nginx-run · nginx-cache)를 그룹 101 쓰기 가능으로 붙인다.
+      securityContext:
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: fetch-jwks
           image: curlimages/curl:8.12.1
+          # 읽기 전용 루트 FS · 루트 실행 금지 · 권한 상승 금지 · capability 전부 제거(ops-workflow#183).
+          # 이미지의 실행 사용자(nginx · curl_user)가 둘 다 UID 101 — runAsNonRoot 검증에 숫자 UID 가 필요하다.
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            capabilities:
+              drop:
+                - ALL
           command:
             - sh
             - -c
@@ -30,11 +46,26 @@ spec:
       containers:
         - name: nginx
           image: nginx:1.30.6-alpine
+          # 읽기 전용 루트 FS · 루트 실행 금지 · 권한 상승 금지 · capability 전부 제거(ops-workflow#183).
+          # 이미지의 실행 사용자(nginx · curl_user)가 둘 다 UID 101 — runAsNonRoot 검증에 숫자 UID 가 필요하다.
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            capabilities:
+              drop:
+                - ALL
           ports:
             - name: http
               containerPort: 8080
               protocol: TCP
           volumeMounts:
+            - name: nginx-main-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
             - name: nginx-config
               mountPath: /etc/nginx/conf.d
               readOnly: true
@@ -46,6 +77,12 @@ spec:
               mountPath: /usr/share/nginx/html/jwks
               subPath: jwks
               readOnly: true
+            # 루트 FS 가 읽기 전용이라 nginx 가 실제로 쓰는 두 경로에만 쓰기 볼륨을 붙인다.
+            # /var/run/nginx — PID 파일(nginx.conf 의 pid) · /var/cache/nginx — client_temp 등 임시 디렉터리(없으면 기동 실패).
+            - name: nginx-run
+              mountPath: /var/run/nginx
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
           livenessProbe:
             httpGet:
               path: /.well-known/openid-configuration
@@ -60,6 +97,9 @@ spec:
               cpu: 50m
               memory: 32Mi
       volumes:
+        - name: nginx-main-config
+          configMap:
+            name: oidc-nginx-main-config
         - name: nginx-config
           configMap:
             name: oidc-nginx-config
@@ -67,4 +107,8 @@ spec:
           configMap:
             name: oidc-discovery
         - name: jwks
+          emptyDir: {}
+        - name: nginx-run
+          emptyDir: {}
+        - name: nginx-cache
           emptyDir: {}

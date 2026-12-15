@@ -1,0 +1,46 @@
+# oidc-server 의 nginx 메인 설정 — nginx:1.30.6-alpine 이미지의 기본 /etc/nginx/nginx.conf 를 옮겨 온 것.
+# 이미지 기본값과 다른 점(ops-workflow#183):
+#   - pid: /run/nginx.pid → /var/run/nginx/nginx.pid — 루트 FS 가 읽기 전용이라 PID 자리에 쓰기 볼륨이 필요하다.
+#     /run 전체가 아니라 전용 디렉터리만 연다.
+#   - user 삭제 — 비루트(UID 101)로 떠서 무시되고 기동마다 경고만 남긴다.
+#   - worker_processes auto → 1 — 노드 4코어에 worker 4개가 뜨지만 한도가 CPU 50m · 메모리 32Mi, 부하는 STS 의 드문 조회뿐이다.
+#   - server_tokens off 추가 — 오류 페이지 본문에 nginx 버전을 싣지 않는다(공개 입구).
+#   - 주석 처리된 예시 줄(tcp_nopush · gzip) 삭제.
+# 이미지를 올릴 때 새 이미지의 기본 nginx.conf 와 대조한다. server 블록은 oidc-nginx-config(conf.d)에 있다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oidc-nginx-main-config
+  namespace: oidc-provider
+data:
+  nginx.conf: |
+
+    worker_processes  1;
+
+    error_log  /var/log/nginx/error.log notice;
+    pid        /var/run/nginx/nginx.pid;
+
+
+    events {
+        worker_connections  1024;
+    }
+
+
+    http {
+        include       /etc/nginx/mime.types;
+        default_type  application/octet-stream;
+
+        log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
+                          '$status $body_bytes_sent "$http_referer" '
+                          '"$http_user_agent" "$http_x_forwarded_for"';
+
+        access_log  /var/log/nginx/access.log  main;
+
+        sendfile        on;
+
+        keepalive_timeout  65;
+
+        server_tokens  off;
+
+        include /etc/nginx/conf.d/*.conf;
+    }
