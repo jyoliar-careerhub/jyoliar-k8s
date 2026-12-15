@@ -13,9 +13,24 @@ spec:
       labels:
         app: cloudflared
     spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: cloudflared
           image: cloudflare/cloudflared:2026.12.0
+          # 읽기 전용 루트 FS · 루트 실행 금지 · 권한 상승 금지 · capability 전부 제거(ops-workflow#183).
+          # 이미지(distroless) USER 가 65532:65532 — runAsNonRoot 검증에 숫자 UID 를 명시한다.
+          # 쓰기 볼륨 없음 — 설정 · 자격증명은 읽기 전용 projected 볼륨, no-autoupdate 라 바이너리 쓰기도 없다.
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            capabilities:
+              drop:
+                - ALL
           command:
             - cloudflared
             - tunnel
