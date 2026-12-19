@@ -1,0 +1,7 @@
+# 2026-12-16 부터 블라인드가 리뷰 페이지 요청을 202(AWS WAF 봇 챌린지로 추정)로 막아 매일 실패한다 — 수집 방안이 정해질 때까지 보류(ops-workflow#187). 다시 돌리려면 이 patch 를 지운다.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: review-crawler
+spec:
+  suspend: true
